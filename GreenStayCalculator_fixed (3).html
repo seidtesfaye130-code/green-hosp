@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Stay Impact Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g1:#0d5c36;--g2:#1b7a4a;--g3:#2e9d60;--g4:#4aba7a;--g5:#e8f5ee;--g6:#b2d8c2;
+  --ink:#1a2e1a;--ink2:#374151;--ink3:#6b7280;--ink4:#9ca3af;
+  --bg:#f4f7f4;--card:#fff;--border:#e0e8e0;
+  --red:#dc2626;--red-bg:#fee2e2;--blue:#1d4ed8;--blue-bg:#eff6ff;
+  --amber:#d97706;--amber-bg:#fef3c7;
+  --r:12px;--r2:14px;--shadow:0 1px 4px rgba(0,0,0,.05);
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+
+/* NAV */
+.nav{background:var(--g1);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:200}
+.nav-brand{display:flex;align-items:center;gap:8px;color:#fff;font-size:15px;font-weight:700;letter-spacing:-.2px}
+.nav-tabs{display:flex;gap:3px}
+.nav-tab{padding:5px 14px;border-radius:8px;border:none;background:transparent;color:rgba(255,255,255,.65);font-size:13px;font-weight:500;cursor:pointer;transition:all .18s}
+.nav-tab:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav-tab.active{background:rgba(255,255,255,.18);color:#fff}
+
+/* PAGES */
+.page{display:none;padding:1.75rem 1rem;min-height:calc(100vh - 52px)}
+.page.active{display:block}
+.wrap{max-width:700px;margin:0 auto}
+.wrap-wide{max-width:980px;margin:0 auto}
+
+/* INPUTS */
+input[type=text],input[type=number],input[type=password],textarea,select{
+  width:100%;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;
+  font-size:13px;color:var(--ink);background:var(--card);outline:none;transition:border .18s;font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:var(--g3)}
+textarea{resize:vertical;min-height:64px;line-height:1.5}
+
+/* RANGE */
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:#d1d5db;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--g2);cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--g2)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--g2);cursor:pointer;border:2px solid #fff}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem 1.5rem;box-shadow:var(--shadow)}
+.card+.card,.card+.section,.section+.card{margin-top:.875rem}
+.section{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem 1.5rem;box-shadow:var(--shadow)}
+
+/* SECTION LABEL */
+.slabel{font-size:10.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:500px){.g2,.g3{grid-template-columns:1fr}}
+
+/* FIELD */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:var(--ink3);font-weight:500}
+
+/* SLIDER ROW */
+.srow{display:flex;align-items:center;gap:10px;margin-top:4px}
+.sval{font-size:17px;font-weight:700;color:var(--ink);min-width:28px;text-align:right}
+.sunit{font-size:12px;color:var(--ink3);white-space:nowrap}
+
+/* BUTTONS */
+.btn{padding:10px 20px;border-radius:9px;border:none;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .18s}
+.btn-green{background:var(--g2);color:#fff}.btn-green:hover{background:var(--g1)}
+.btn-full{width:100%;justify-content:center;padding:13px 20px;font-size:15px}
+.btn-outline{background:var(--card);border:1px solid var(--border);color:var(--ink2)}.btn-outline:hover{background:var(--bg)}
+.btn-red{background:var(--red-bg);color:var(--red);border:1px solid #fca5a5}.btn-red:hover{background:#fecaca}
+.btn-red:disabled{opacity:.35;cursor:not-allowed}
+.btn-add{width:100%;justify-content:center;padding:9px;background:var(--g5);color:var(--g2);border:1.5px dashed var(--g6);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:6px;margin-top:6px}
+.btn-add:hover{background:#d1f0e0}
+
+/* HERO BANNER */
+.hero{background:var(--g2);border-radius:var(--r2);padding:1.25rem 1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:14px}
+.hero-icon{font-size:36px;flex-shrink:0}
+.hero h1{font-size:19px;font-weight:700;color:#fff;margin-bottom:3px}
+.hero p{font-size:13px;color:rgba(255,255,255,.8)}
+
+/* FACTOR PILLS */
+.fpills{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px;margin-top:8px}
+.fpill{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center}
+.fpill-icon{font-size:20px;margin-bottom:4px}
+.fpill-val{font-size:13px;font-weight:700;color:var(--ink)}
+.fpill-lbl{font-size:10.5px;color:var(--ink3);margin-top:2px;line-height:1.3}
+
+/* RESULTS HEADER */
+.res-header{background:var(--g5);border:1px solid var(--g6);border-radius:var(--r2);padding:1rem 1.25rem;margin-bottom:.875rem;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.res-header h2{font-size:17px;font-weight:700;color:var(--g2)}
+.res-header p{font-size:12px;color:var(--g3);margin-top:2px}
+.days-badge{background:var(--card);border-radius:10px;padding:8px 16px;text-align:center;border:1px solid var(--g6);flex-shrink:0}
+.days-badge-num{font-size:24px;font-weight:800;color:var(--g2)}
+.days-badge-lbl{font-size:10px;color:var(--ink3)}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-bottom:.875rem}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+.metric-icon{font-size:24px;margin-bottom:6px}
+.metric-val{font-size:20px;font-weight:800;color:var(--ink)}
+.metric-unit{font-size:11px;color:var(--ink3)}
+.metric-calc{font-size:10px;color:var(--ink4);margin-top:5px;border-top:1px solid #f0f0f0;padding-top:5px}
+
+/* MEANING */
+.meaning-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:13px;color:var(--ink3);line-height:1.5}
+.meaning-item:last-child{border-bottom:none}
+
+/* SCORE/REWARD */
+.tier-row,.reward-row-r{display:flex;justify-content:space-between;font-size:11.5px;padding:5px 9px;border-radius:7px;color:var(--ink3)}
+.tier-row.active{background:var(--g5);color:var(--g2);font-weight:700}
+.reward-row-r.active{background:var(--blue-bg);color:var(--blue);font-weight:700}
+.badge-green{display:inline-flex;align-items:center;gap:6px;background:var(--g5);color:var(--g2);padding:6px 13px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:10px}
+.badge-blue{display:inline-flex;align-items:center;gap:6px;background:var(--blue-bg);color:var(--blue);padding:6px 13px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:10px}
+
+/* IMPACT TABLE */
+.impact-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.impact-table th{text-align:left;font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;padding:7px 10px;border-bottom:2px solid var(--border);background:#fafafa}
+.impact-table td{padding:8px 10px;border-bottom:1px solid #f3f4f6;color:var(--ink2)}
+.impact-table tr:last-child td{border-bottom:none}
+.impact-table tr:hover td{background:#f9fafb}
+.impact-table .night-active td{background:var(--g5);color:var(--g2);font-weight:600}
+
+/* REWARD TABLE */
+.reward-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.reward-table th{text-align:left;font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;padding:7px 10px;border-bottom:2px solid var(--border);background:#fafafa}
+.reward-table td{padding:8px 10px;border-bottom:1px solid #f3f4f6;color:var(--ink2)}
+.reward-table tr:last-child td{border-bottom:none}
+.reward-table tr.earned td{background:var(--blue-bg);color:var(--blue);font-weight:600}
+
+/* HOTEL TRACKER */
+.tracker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.tracker-card{background:var(--g5);border:1px solid var(--g6);border-radius:var(--r);padding:12px 10px;text-align:center}
+.tracker-card-val{font-size:20px;font-weight:800;color:var(--g2)}
+.tracker-card-lbl{font-size:11px;color:var(--ink3);margin-top:3px}
+.tracker-guests{display:flex;flex-direction:column;gap:4px;margin-top:10px;max-height:200px;overflow-y:auto}
+.tg-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:6px 10px;background:var(--bg);border-radius:7px;border:1px solid var(--border)}
+.tg-row span{color:var(--ink3)}
+.tg-row strong{color:var(--g2)}
+
+/* LANG SELECT */
+.lang-select{padding:5px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer;outline:none}
+.lang-select option{color:var(--ink);background:var(--card)}
+
+/* CERTIFICATE */
+.cert-wrap{background:var(--bg);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:.875rem}
+.cert-print{background:var(--card);border:none}
+@media print{
+  /* ── Step 1: hide the entire page ── */
+  body * { display:none!important }
+
+  /* ── Step 2: un-hide only the certificate and its ancestors ── */
+  #page-guest,
+  #page-guest .wrap,
+  #gs-results,
+  #inner-cert,
+  .cert-wrap,
+  .cert-print,
+  .cert-inner,
+  .cert-border,
+  .cert-corner,
+  .cert-logo,
+  .cert-prog,
+  .cert-heading,
+  .cert-name,
+  .cert-sub,
+  .cert-pills,
+  .cert-pill,
+  .cert-divider,
+  #cert-score-line,
+  #cert-score-line > *,
+  #cert-reward-line,
+  #cert-reward-line > *,
+  .cert-score,
+  .cert-reward,
+  .cert-footer,
+  .cert-footer > *,
+  .cert-hotel-name,
+  .cert-date,
+  .cert-qr,
+  .cert-qr svg,
+  .cert-qr svg *,
+  .cert-meaning,
+  .cert-meaning-row,
+  .cert-meaning-icon,
+  .cert-meaning-text { display:block!important }
+  .cert-meaning-row { display:flex!important }
+
+  /* ── Inline-flex / flex elements that need their original display ── */
+  .cert-pills { display:flex!important; flex-wrap:wrap; gap:7px; justify-content:center }
+  .cert-pill { display:inline-block!important }
+  .cert-score { display:inline-flex!important; align-items:center }
+  .cert-reward { display:inline-flex!important; align-items:center }
+  .cert-corner { display:block!important; position:absolute }
+
+  /* ── Page & layout resets ── */
+  body { background:#fff!important; margin:0!important; padding:0!important }
+  #page-guest { padding:0!important; min-height:unset!important }
+  #page-guest .wrap { max-width:100%!important; margin:0!important; padding:0!important }
+  #gs-results { margin:0!important; padding:0!important }
+  #inner-cert { margin:0!important; padding:0!important }
+
+  /* ── Certificate visual styling ── */
+  .cert-wrap { border:none!important; background:transparent!important }
+  .cert-print { box-shadow:none!important; border:none!important; padding:0!important }
+  .cert-inner { padding:2rem 1.75rem!important; text-align:center!important }
+  .cert-border { border:3px solid #4aba7a!important; border-radius:14px!important; padding:2rem 1.5rem!important; position:relative!important; background:linear-gradient(135deg,#fafffe 0%,#f0faf5 100%)!important }
+  .cert-qr,.cert-qr svg { width:72px!important; height:72px!important; margin:12px auto 0!important }
+}
+.cert-inner{padding:2rem 1.75rem;text-align:center}
+.cert-border{border:3px solid var(--g4);border-radius:var(--r2);padding:2rem 1.5rem;position:relative;background:linear-gradient(135deg,#fafffe 0%,#f0faf5 100%)}
+.cert-corner{position:absolute;width:32px;height:32px;font-size:20px}
+.cert-corner.tl{top:-2px;left:-2px}
+.cert-corner.tr{top:-2px;right:-2px}
+.cert-corner.bl{bottom:-2px;left:-2px}
+.cert-corner.br{bottom:-2px;right:-2px}
+.cert-logo{font-size:36px;margin-bottom:8px}
+.cert-prog{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.15em;margin-bottom:6px}
+.cert-heading{font-size:11px;color:var(--ink3);margin-bottom:4px}
+.cert-name{font-size:28px;font-weight:800;color:var(--g2);margin:8px 0;font-family:Georgia,serif}
+.cert-sub{font-size:13px;color:var(--ink3);margin-bottom:14px}
+.cert-pills{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:14px}
+.cert-pill{font-size:12px;background:#fff;border:1px solid var(--g6);border-radius:100px;padding:4px 14px;color:var(--ink2)}
+.cert-divider{height:1px;background:var(--g6);margin:14px 0}
+.cert-score{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--g2);margin-bottom:6px}
+.cert-reward{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--blue);margin-bottom:14px}
+.cert-meaning{margin:10px 0;text-align:left}
+.cert-meaning-row{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid #e8f5ee;font-size:12px;color:#374151;line-height:1.5}
+.cert-meaning-row:last-child{border-bottom:none}
+.cert-meaning-icon{font-size:16px;flex-shrink:0;width:22px;text-align:center}
+.cert-meaning-text{flex:1}
+.cert-footer{font-size:12px;color:var(--ink3);line-height:1.7}
+.cert-hotel-name{font-weight:700;color:var(--ink)}
+.cert-date{font-size:11px;color:var(--ink4);margin-top:8px}
+.cert-qr{margin:12px auto 0;width:80px;height:80px}
+.cert-qr svg{width:80px;height:80px}
+
+/* ACTIONS ROW */
+.actions-row{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.actions-row .btn{flex:1;min-width:130px;justify-content:center}
+.copied-msg{font-size:12px;color:var(--g2);text-align:center;height:18px;margin-bottom:4px}
+
+/* TABS (inner) */
+.inner-tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.inner-tab{padding:7px 16px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--ink3);font-size:13px;font-weight:500;cursor:pointer;transition:all .18s}
+.inner-tab.active{background:var(--g2);color:#fff;border-color:var(--g2)}
+
+/* ADMIN */
+.adm-hero{background:var(--g1);border-radius:var(--r2);padding:1.4rem 1.75rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.adm-hero h2{font-size:19px;font-weight:700;color:#fff;margin-bottom:3px}
+.adm-hero p{font-size:13px;color:rgba(255,255,255,.75)}
+.adm-save-btn{padding:9px 22px;background:#fff;color:var(--g1);border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .18s}
+.adm-save-btn:hover{opacity:.88}
+.adm-saved{font-size:12px;color:#a7f3d0;margin-top:4px;min-height:16px}
+.adm-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:640px){.adm-cols{grid-template-columns:1fr}}
+.adm-full{grid-column:1/-1}
+.adm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem 1.5rem;box-shadow:var(--shadow)}
+.adm-card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid #f3f4f6}
+.adm-card-hd-left{display:flex;align-items:center;gap:10px}
+.adm-card-icon{font-size:20px}
+.adm-card-hd h3{font-size:14px;font-weight:700;color:var(--ink)}
+.adm-card-hd p{font-size:12px;color:var(--ink3);margin-top:2px}
+.adm-field{margin-bottom:11px}
+.adm-field:last-child{margin-bottom:0}
+.adm-field label{font-size:12px;color:var(--ink3);display:block;margin-bottom:5px;font-weight:500}
+.adm-hint{font-size:11px;color:var(--ink4);margin-top:3px}
+.adm-divider{height:1px;background:#f3f4f6;margin:12px 0}
+.preview-bar{background:var(--g5);border:1px solid var(--g6);border-radius:9px;padding:9px 13px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.preview-bar strong{font-size:12px;color:var(--g2)}
+.preview-pill{font-size:11px;background:#fff;border:1px solid var(--g6);border-radius:100px;padding:3px 10px;color:var(--ink2)}
+.dyn-row{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:9px;position:relative}
+.dyn-row-num{font-size:10px;color:var(--ink4);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.dyn-grid-f{display:grid;grid-template-columns:2fr 1.5fr 1.2fr 1fr;gap:7px;align-items:end}
+.dyn-grid-r{display:grid;grid-template-columns:1fr 1fr 2.5fr .9fr;gap:7px;align-items:end}
+.dyn-grid-t{display:grid;grid-template-columns:1fr 1fr 2fr .8fr;gap:7px;align-items:end}
+@media(max-width:500px){.dyn-grid-f,.dyn-grid-r,.dyn-grid-t{grid-template-columns:1fr 1fr}}
+.dyn-grid-f label,.dyn-grid-r label,.dyn-grid-t label{font-size:11px;color:var(--ink3);display:block;margin-bottom:4px;font-weight:500}
+.dyn-grid-f input,.dyn-grid-r input,.dyn-grid-t input{width:100%;padding:7px 9px;border:1px solid #d1d5db;border-radius:7px;font-size:12.5px;color:var(--ink);outline:none;background:#fff}
+.dyn-grid-f input:focus,.dyn-grid-r input:focus,.dyn-grid-t input:focus{border-color:var(--g3)}
+.dyn-row-footer{display:flex;justify-content:flex-end;margin-top:8px}
+.adm-bottom{margin-top:1rem;display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.adm-bottom-msg{font-size:12px;color:var(--g2)}
+
+/* LOGIN */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 52px);padding:2rem 1rem}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:2rem 1.75rem;max-width:380px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,.07);text-align:center}
+.login-card h2{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.login-card p{font-size:13px;color:var(--ink3);margin-bottom:1.5rem}
+.login-err{font-size:12px;color:var(--red);margin-top:8px;min-height:18px}
+.lock-icon{font-size:38px;margin-bottom:12px}
+
+/* MISC */
+.divider{height:1px;background:var(--border);margin:1rem 0}
+.gs-footer{text-align:center;font-size:12px;color:var(--ink4);margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border)}
+.tag-green{display:inline-block;background:var(--g5);color:var(--g2);font-size:11px;font-weight:600;padding:2px 9px;border-radius:100px;border:1px solid var(--g6)}
+.tag-blue{display:inline-block;background:var(--blue-bg);color:var(--blue);font-size:11px;font-weight:600;padding:2px 9px;border-radius:100px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">🌿 <span id="nav-title">Green Stay</span></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <select class="lang-select" id="lang-select" onchange="setLang(this.value)">
+      <option value="en">🌐 English</option>
+      <option value="am">🇪🇹 Amharic</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="ar">🇸🇦 العربية</option>
+      <option value="zh">🇨🇳 中文</option>
+    </select>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('guest',this)" data-i18n="nav_calc">Calculator</button>
+      <button class="nav-tab" onclick="showPage('admin-gate',this)" data-i18n="nav_admin">⚙️ Admin</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════ CALCULATOR ══════════════ -->
+<div class="page active" id="page-guest">
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-icon">🌿</div>
+    <div>
+      <h1 id="site-title">Green Stay Impact Calculator</h1>
+      <p id="site-tagline">See how your stay makes a difference</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="slabel" data-i18n="step1">Step 1 — Your stay details</div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="field"><label data-i18n="guest_name">Guest name</label><input type="text" id="gs-name" value="Seifu Fantahun"></div>
+      <div class="field"><label data-i18n="hotel_name">Hotel name</label><input type="text" id="gs-hotel" value="Green Stay Partner Hotel"></div>
+    </div>
+    <div class="g2">
+      <div class="field">
+        <label data-i18n="nights">Length of stay</label>
+        <div class="srow"><input type="range" id="gs-nights" min="1" max="90" value="90" oninput="gsSync()"><span class="sval" id="gs-nights-v">90</span><span class="sunit" data-i18n="nights_unit">nights</span></div>
+      </div>
+      <div class="field">
+        <label data-i18n="guests">Number of guests</label>
+        <div class="srow"><input type="range" id="gs-guests" min="1" max="10" value="2" oninput="gv('gs-guests-v',this.value)"><span class="sval" id="gs-guests-v">2</span><span class="sunit" data-i18n="guests_unit">guests</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="slabel" data-i18n="step2">Step 2 — Choose green stay days</div>
+    <p style="font-size:13px;color:var(--ink3);margin-bottom:12px" data-i18n="step2_hint">Days you skip daily housekeeping (max = total nights)</p>
+    <div class="srow" style="margin-bottom:14px"><input type="range" id="gs-days" min="0" max="90" value="90" oninput="gv('gs-days-v',this.value)"><span class="sval" id="gs-days-v">90</span><span class="sunit" data-i18n="days_unit">green days</span></div>
+    <div class="slabel" style="margin-bottom:8px" data-i18n="per_day_label">Impact per green stay day</div>
+    <div class="fpills" id="gs-factors-display"></div>
+  </div>
+
+  <button class="btn btn-green btn-full" style="margin:1rem 0" onclick="gsCalculate()" id="calc-btn">🌱 <span data-i18n="calc_btn">Calculate My Green Impact</span></button>
+
+  <div id="gs-results" style="display:none">
+
+    <div class="res-header">
+      <div><h2 id="gs-result-name"></h2><p id="gs-result-hotel"></p></div>
+      <div class="days-badge"><div class="days-badge-num" id="gs-badge-days"></div><div class="days-badge-lbl" data-i18n="green_days">green days</div></div>
+    </div>
+
+    <!-- INNER TABS -->
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="showInner('results',this)" data-i18n="tab_results">📊 Results</button>
+      <button class="inner-tab" onclick="showInner('impact-list',this)" data-i18n="tab_impact">📋 Impact per Night</button>
+      <button class="inner-tab" onclick="showInner('reward-list',this)" data-i18n="tab_rewards">🎁 Rewards per Stay</button>
+      <button class="inner-tab" onclick="showInner('tracker',this)" data-i18n="tab_tracker">🏨 Hotel Tracker</button>
+      <button class="inner-tab" onclick="showInner('cert',this)" data-i18n="tab_cert">📜 Certificate</button>
+    </div>
+
+    <!-- TAB: RESULTS -->
+    <div class="inner-page" id="inner-results">
+      <div class="metrics" id="gs-metrics"></div>
+      <div class="section meaning-section">
+        <div class="slabel" data-i18n="meaning_title">What does this mean?</div>
+        <div id="gs-meaning-rows"></div>
+      </div>
+      <div class="g2 score-reward-section" style="margin-top:.875rem;gap:.875rem">
+        <div class="card">
+          <div class="slabel" data-i18n="score_label">Green Stay Score</div>
+          <div id="gs-score-badge"></div>
+          <div id="gs-tiers" style="display:flex;flex-direction:column;gap:4px"></div>
+        </div>
+        <div class="card">
+          <div class="slabel" data-i18n="reward_label">Reward Earned</div>
+          <div id="gs-reward-badge"></div>
+          <div id="gs-rewards-list" style="display:flex;flex-direction:column;gap:4px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: IMPACT PER NIGHT -->
+    <div class="inner-page" id="inner-impact-list" style="display:none">
+      <div class="card impact-section">
+        <div class="slabel" data-i18n="impact_table_title">Cumulative Impact per Green Stay Day</div>
+        <p style="font-size:12px;color:var(--ink3);margin-bottom:10px" data-i18n="impact_table_hint">Shows what you save for each additional green day chosen. Highlighted row = your chosen days.</p>
+        <div style="overflow-x:auto"><table class="impact-table" id="impact-table"></table></div>
+      </div>
+    </div>
+
+    <!-- TAB: REWARDS PER STAY -->
+    <div class="inner-page" id="inner-reward-list" style="display:none">
+      <div class="card reward-section">
+        <div class="slabel" data-i18n="reward_table_title">All Rewards — What You Can Earn</div>
+        <p style="font-size:12px;color:var(--ink3);margin-bottom:10px" data-i18n="reward_table_hint">Highlighted row = your current reward based on your green stay days.</p>
+        <div style="overflow-x:auto"><table class="reward-table" id="reward-table"></table></div>
+      </div>
+    </div>
+
+    <!-- TAB: HOTEL TRACKER -->
+    <div class="inner-page" id="inner-tracker" style="display:none">
+      <div class="card tracker-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div class="slabel" style="margin:0" data-i18n="tracker_title">Hotel-Wide Cumulative Impact</div>
+          <button class="btn btn-outline" style="font-size:12px;padding:5px 12px" onclick="clearTracker()" data-i18n="tracker_clear">Clear Data</button>
+        </div>
+        <div class="tracker-grid" id="tracker-totals"></div>
+        <div class="divider"></div>
+        <div class="slabel" data-i18n="tracker_guests">Guest Log</div>
+        <div class="tracker-guests" id="tracker-log"></div>
+        <p style="font-size:11px;color:var(--ink4);margin-top:8px" data-i18n="tracker_note">Guests are added automatically when you calculate impact on this device.</p>
+      </div>
+    </div>
+
+    <!-- TAB: CERTIFICATE -->
+    <div class="inner-page" id="inner-cert" style="display:none">
+      <div class="cert-wrap">
+        <div class="cert-print" id="cert-printable">
+        <div class="cert-inner">
+        <div class="cert-border">
+          <span class="cert-corner tl">🌿</span><span class="cert-corner tr">🌿</span>
+          <span class="cert-corner bl">🌿</span><span class="cert-corner br">🌿</span>
+          <div class="cert-logo" id="cert-prog-logo">🌿</div>
+          <div class="cert-prog" id="cert-prog-name">GREEN STAY PROGRAMME</div>
+          <div class="cert-heading" data-i18n="cert_certifies">Certificate of Environmental Contribution</div>
+          <div class="cert-heading" style="margin-top:4px" data-i18n="cert_this">This certifies that</div>
+          <div class="cert-name" id="cert-name"></div>
+          <div class="cert-sub" id="cert-sub-text"></div>
+          <div class="cert-pills" id="cert-pills"></div>
+          <div class="cert-divider"></div>
+          <div id="cert-score-line"></div>
+          <div id="cert-reward-line"></div>
+          <div class="cert-divider"></div>
+          <div class="cert-meaning" id="cert-meaning"></div>
+          <div class="cert-divider"></div>
+          <div class="cert-footer">
+            <span data-i18n="cert_during">during their stay at</span> <span class="cert-hotel-name" id="cert-hotel-name"></span><br>
+            <span id="cert-thanks-text"></span>
+          </div>
+          <div class="cert-date" id="cert-date"></div>
+          <div class="cert-qr" id="cert-qr"></div>
+        </div>
+        </div>
+        </div>
+      </div>
+      <div class="cert-actions actions-row" style="margin-top:.75rem">
+        <button class="btn btn-green" onclick="printCert()">🖨️ <span data-i18n="print_cert">Print Certificate</span></button>
+        <button class="btn btn-outline" onclick="gsCopy()">📋 <span data-i18n="copy_summary">Copy Summary</span></button>
+      </div>
+      <div class="copied-msg" id="gs-copied"></div>
+    </div>
+
+    <div style="margin-top:.875rem">
+      <button class="btn btn-outline" style="width:100%;justify-content:center;font-size:13px" onclick="gsReset()" data-i18n="reset_btn">↺ Reset Calculator</button>
+    </div>
+
+  </div><!-- end gs-results -->
+
+  <div class="gs-footer" id="gs-footer">Green Stay Programme • Supporting Sustainable Tourism in Ethiopia 🇪🇹</div>
+</div>
+</div><!-- end guest page -->
+
+<!-- ══════════════ ADMIN LOGIN ══════════════ -->
+<div class="page" id="page-admin-gate">
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="lock-icon">🔒</div>
+    <h2 data-i18n="login_title">Admin Access</h2>
+    <p data-i18n="login_sub">Enter the admin password to manage settings</p>
+    <div class="field"><label data-i18n="password">Password</label><input type="password" id="adm-password" placeholder="Enter password" onkeydown="if(event.key==='Enter')admLogin()"></div>
+    <div class="login-err" id="login-err"></div>
+    <button class="btn btn-green" style="width:100%;justify-content:center;margin-top:14px" onclick="admLogin()" data-i18n="login_btn">Unlock Admin Panel</button>
+    <p style="font-size:11px;color:var(--ink4);margin-top:12px" data-i18n="default_pw">Default password: <strong>greenstay2024</strong></p>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ ADMIN PANEL ══════════════ -->
+<div class="page" id="page-admin">
+<div class="wrap-wide">
+
+  <div class="adm-hero">
+    <div><h2>Admin Settings</h2><p>Manage branding, impact factors, scores, rewards and export data</p></div>
+    <div style="text-align:right">
+      <button class="adm-save-btn" onclick="admSave()">💾 Save & Apply</button>
+      <div class="adm-saved" id="adm-saved-top"></div>
+    </div>
+  </div>
+
+  <!-- BRANDING -->
+  <div class="adm-card adm-full" style="margin-bottom:1rem">
+    <div class="adm-card-hd">
+      <div class="adm-card-hd-left"><div class="adm-card-icon">🏨</div><div><h3>Hotel Branding</h3><p>Header, footer and certificate</p></div></div>
+    </div>
+    <div class="adm-cols">
+      <div class="adm-field"><label>Calculator title</label><input type="text" id="adm-title" value="Green Stay Impact Calculator"></div>
+      <div class="adm-field"><label>Tagline</label><input type="text" id="adm-tagline" value="See how your stay makes a difference"></div>
+      <div class="adm-field"><label>Programme name (on certificate)</label><input type="text" id="adm-prog" value="Green Stay Programme"></div>
+      <div class="adm-field"><label>Country / region</label><input type="text" id="adm-country" value="Ethiopia 🇪🇹"></div>
+      <div class="adm-field"><label>Certificate participation sentence</label><textarea id="adm-cert-sub">participated in the Green Stay Programme and contributed to:</textarea></div>
+      <div class="adm-field"><label>Certificate thank-you message</label><textarea id="adm-cert-thanks">Thank you for supporting sustainable tourism in Ethiopia. 🇪🇹</textarea></div>
+    </div>
+  </div>
+
+  <!-- SECURITY -->
+  <div class="adm-card adm-full" style="margin-bottom:1rem">
+    <div class="adm-card-hd">
+      <div class="adm-card-hd-left"><div class="adm-card-icon">🔐</div><div><h3>Security</h3><p>Change admin password</p></div></div>
+    </div>
+    <div class="adm-cols">
+      <div class="adm-field"><label>New password</label><input type="password" id="adm-new-pw" placeholder="Enter new password"><div class="adm-hint">Leave blank to keep current password</div></div>
+      <div class="adm-field"><label>Confirm new password</label><input type="password" id="adm-confirm-pw" placeholder="Repeat new password"></div>
+    </div>
+    <div style="font-size:12px;color:var(--red);margin-top:6px;min-height:16px" id="pw-err"></div>
+  </div>
+
+  <div class="adm-cols" style="gap:1rem;margin-bottom:1rem">
+
+    <!-- IMPACT FACTORS -->
+    <div class="adm-card">
+      <div class="adm-card-hd">
+        <div class="adm-card-hd-left"><div class="adm-card-icon">📊</div><div><h3>Impact Factors</h3><p>Saved per green stay day</p></div></div>
+      </div>
+      <div id="factors-list"></div>
+      <button class="btn-add" onclick="addFactor()">＋ Add Impact Factor</button>
+      <div class="preview-bar" id="factor-preview"><strong>Preview:</strong></div>
+    </div>
+
+    <!-- REWARDS -->
+    <div class="adm-card">
+      <div class="adm-card-hd">
+        <div class="adm-card-hd-left"><div class="adm-card-icon">🎁</div><div><h3>Rewards</h3><p>Incentives by green day count</p></div></div>
+      </div>
+      <div id="rewards-list"></div>
+      <button class="btn-add" onclick="addReward()">＋ Add Reward</button>
+    </div>
+
+    <!-- SCORE TIERS -->
+    <div class="adm-card adm-full">
+      <div class="adm-card-hd">
+        <div class="adm-card-hd-left"><div class="adm-card-icon">🏆</div><div><h3>Score Tiers</h3><p>Guest sustainability achievement levels</p></div></div>
+      </div>
+      <div id="tiers-list"></div>
+      <button class="btn-add" onclick="addTier()">＋ Add Score Tier</button>
+    </div>
+
+    <!-- EXPORT -->
+    <div class="adm-card adm-full">
+      <div class="adm-card-hd">
+        <div class="adm-card-hd-left"><div class="adm-card-icon">📤</div><div><h3>Export & Data</h3><p>Download tracker data or settings</p></div></div>
+      </div>
+      <div class="adm-cols">
+        <div>
+          <p style="font-size:13px;color:var(--ink3);margin-bottom:10px">Export the cumulative hotel tracker log as a CSV file for reporting.</p>
+          <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="exportCSV()">⬇️ Export Guest Log (CSV)</button>
+        </div>
+        <div>
+          <p style="font-size:13px;color:var(--ink3);margin-bottom:10px">Export current admin settings as JSON to back up or transfer to another device.</p>
+          <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="exportSettings()">⬇️ Export Settings (JSON)</button>
+        </div>
+        <div>
+          <p style="font-size:13px;color:var(--ink3);margin-bottom:10px">Import previously exported settings JSON to restore configuration.</p>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importSettings(this)">
+          <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="document.getElementById('import-file').click()">⬆️ Import Settings (JSON)</button>
+        </div>
+        <div>
+          <p style="font-size:13px;color:var(--ink3);margin-bottom:10px">Clear all stored guest tracker data from this device.</p>
+          <button class="btn" style="width:100%;justify-content:center;background:var(--red-bg);color:var(--red);border:1px solid #fca5a5" onclick="if(confirm('Clear all tracker data?')){clearTracker();alert('Cleared.');}">🗑️ Clear Tracker Data</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="adm-bottom">
+    <span class="adm-bottom-msg" id="adm-saved-bot"></span>
+    <button class="btn btn-green" onclick="admLogout()" style="background:#6b7280">🔒 Lock Admin</button>
+    <button class="btn btn-green" onclick="admSave()" style="padding:11px 28px;font-size:14px">💾 Save & Apply All</button>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+var CFG={
+  title:'Green Stay Impact Calculator', tagline:'See how your stay makes a difference',
+  prog:'Green Stay Programme', country:'Ethiopia 🇪🇹',
+  certSub:'participated in the Green Stay Programme and contributed to:',
+  certThanks:'Thank you for supporting sustainable tourism in Ethiopia. 🇪🇹',
+  password:'greenstay2024',
+  factors:[
+    {emoji:'💧',label:'Water saved',value:80,unit:'L'},
+    {emoji:'⚡',label:'Electricity saved',value:0.8,unit:'kWh'},
+    {emoji:'🌍',label:'CO₂ reduced',value:0.4,unit:'kg'},
+    {emoji:'🧴',label:'Plastic avoided',value:1,unit:'unit'},
+    {emoji:'🧼',label:'Chemicals reduced',value:0.05,unit:'kg'}
+  ],
+  tiers:[
+    {min:1,max:2,label:'Green Supporter',emoji:'🌱'},
+    {min:3,max:5,label:'Green Champion',emoji:'🏆'},
+    {min:6,max:10,label:'Green Ambassador',emoji:'🌏'},
+    {min:11,max:999,label:'Green Sustainability Leader',emoji:'🌟'}
+  ],
+  rewards:[
+    {min:1,max:2,label:'5% Café Discount',emoji:'☕'},
+    {min:3,max:4,label:'Local Artisan Voucher',emoji:'🎨'},
+    {min:5,max:6,label:'Museum Entry Discount',emoji:'🏛️'},
+    {min:7,max:999,label:'Green Ambassador Certificate',emoji:'🏅'}
+  ]
+};
+var TRACKER=[];
+var LANG='en';
+
+// ─── I18N ────────────────────────────────────────────────────────────────────
+var T={
+  en:{nav_calc:'Calculator',nav_admin:'⚙️ Admin',step1:'Step 1 — Your stay details',step2:'Step 2 — Choose green stay days',step2_hint:'Days you skip daily housekeeping (max = total nights)',guest_name:'Guest name',hotel_name:'Hotel name',nights:'Length of stay',nights_unit:'nights',guests:'Number of guests',guests_unit:'guests',per_day_label:'Impact per green stay day',calc_btn:'Calculate My Green Impact',green_days:'green days',tab_results:'📊 Results',tab_impact:'📋 Impact per Night',tab_rewards:'🎁 Rewards per Stay',tab_tracker:'🏨 Hotel Tracker',tab_cert:'📜 Certificate',meaning_title:'What does this mean?',score_label:'Green Stay Score',reward_label:'Reward Earned',impact_table_title:'Cumulative Impact per Green Stay Day',impact_table_hint:'Shows what you save for each additional green day. Highlighted = your days.',reward_table_title:'All Rewards — What You Can Earn',reward_table_hint:'Highlighted row = your current reward.',tracker_title:'Hotel-Wide Cumulative Impact',tracker_clear:'Clear Data',tracker_guests:'Guest Log',tracker_note:'Guests are added automatically when you calculate on this device.',cert_certifies:'Certificate of Environmental Contribution',cert_this:'This certifies that',cert_during:'during their stay at',print_cert:'Print Certificate',copy_summary:'Copy Summary',reset_btn:'↺ Reset Calculator',login_title:'Admin Access',login_sub:'Enter the admin password to manage settings',password:'Password',login_btn:'Unlock Admin Panel',default_pw:'Default password:'},
+  am:{nav_calc:'ካልኩሌተር',nav_admin:'⚙️ አስተዳዳሪ',step1:'ደረጃ 1 — የእርስዎ የቆይታ ዝርዝሮች',step2:'ደረጃ 2 — የአረንጓዴ ቀናት ይምረጡ',step2_hint:'ዕለታዊ ጥበቃ የሚዘሉ ቀናት (ከጠቅላላ ሌሊቶች አይበልጥ)',guest_name:'የእንግዳ ስም',hotel_name:'የሆቴሉ ስም',nights:'የቆይታ ጊዜ',nights_unit:'ሌሊቶች',guests:'የእንግዶች ቁጥር',guests_unit:'እንግዶች',per_day_label:'በአረንጓዴ ቀን ተጽዕኖ',calc_btn:'የአረንጓዴ ተጽዕኖዬን አስሉ',green_days:'አረንጓዴ ቀናት',tab_results:'📊 ውጤቶች',tab_impact:'📋 በሌሊት ተጽዕኖ',tab_rewards:'🎁 ሽልማቶች',tab_tracker:'🏨 ሆቴል መከታተያ',tab_cert:'📜 ሰርተፍኬት',meaning_title:'ይህ ምን ማለት ነው?',score_label:'አረንጓዴ ቆይታ ነጥብ',reward_label:'የተሸለሙ ሽልማት',impact_table_title:'ድምር ተጽዕኖ በአረንጓዴ ቀን',impact_table_hint:'ለእያንዳንዱ ቀን ምን እንደሚቆጠቡ ያሳያል። ደምቆ ያለው = የእርስዎ ቀናት።',reward_table_title:'ሁሉም ሽልማቶች',reward_table_hint:'ደምቆ ያለው = አሁን ያለዎት ሽልማት።',tracker_title:'በሆቴሉ ደረጃ ድምር ተጽዕኖ',tracker_clear:'ዳታ ጽዳ',tracker_guests:'የእንግዳ ዝርዝር',tracker_note:'ተጽዕኖ ሲያሰሉ እንግዶች በራስ ሰር ይጨምራሉ።',cert_certifies:'የአካባቢ አስተዋጽኦ ሰርተፍኬት',cert_this:'ይህ ሰርተፍኬት ይሰጣል',cert_during:'በቆዩበት ጊዜ',print_cert:'ሰርተፍኬት አትም',copy_summary:'ማጠቃለያ ቅዳ',reset_btn:'↺ ዳግም አስጀምር',login_title:'የአስተዳዳሪ መግቢያ',login_sub:'ቅንብሮችን ለማስተዳደር የአስተዳዳሪ የይለፍ ቃል ያስገቡ',password:'የይለፍ ቃል',login_btn:'የአስተዳዳሪ ፓነሉን ክፈት',default_pw:'ነባሪ የይለፍ ቃል:'},
+  fr:{nav_calc:'Calculateur',nav_admin:'⚙️ Admin',step1:'Étape 1 — Détails de votre séjour',step2:'Étape 2 — Choisissez vos jours verts',step2_hint:'Jours sans ménage quotidien (max = nuits totales)',guest_name:'Nom du client',hotel_name:"Nom de l'hôtel",nights:'Durée du séjour',nights_unit:'nuits',guests:"Nombre d'hôtes",guests_unit:'hôtes',per_day_label:'Impact par jour vert',calc_btn:'Calculer Mon Impact Vert',green_days:'jours verts',tab_results:'📊 Résultats',tab_impact:'📋 Impact par Nuit',tab_rewards:'🎁 Récompenses',tab_tracker:'🏨 Suivi Hôtel',tab_cert:'📜 Certificat',meaning_title:'Que signifie cela?',score_label:'Score Green Stay',reward_label:'Récompense Obtenue',impact_table_title:'Impact Cumulatif par Jour Vert',impact_table_hint:'Affiche les économies pour chaque jour supplémentaire. Surligné = vos jours.',reward_table_title:'Toutes les Récompenses',reward_table_hint:'Ligne surlignée = votre récompense actuelle.',tracker_title:'Impact Cumulatif de tout Hôtel',tracker_clear:'Effacer',tracker_guests:'Journal des Clients',tracker_note:'Les clients sont ajoutés automatiquement lors du calcul.',cert_certifies:"Certificat de Contribution Environnementale",cert_this:'Ceci certifie que',cert_during:'lors de leur séjour à',print_cert:'Imprimer le Certificat',copy_summary:'Copier le Résumé',reset_btn:'↺ Réinitialiser',login_title:'Accès Admin',login_sub:"Entrez le mot de passe admin pour gérer les paramètres",password:'Mot de passe',login_btn:"Accéder au Panneau Admin",default_pw:'Mot de passe par défaut:'},
+  ar:{nav_calc:'الحاسبة',nav_admin:'⚙️ الإدارة',step1:'الخطوة 1 — تفاصيل إقامتك',step2:'الخطوة 2 — اختر أيام الإقامة الخضراء',step2_hint:'أيام تتخطى فيها التنظيف اليومي',guest_name:'اسم الضيف',hotel_name:'اسم الفندق',nights:'مدة الإقامة',nights_unit:'ليالٍ',guests:'عدد الضيوف',guests_unit:'ضيوف',per_day_label:'التأثير لكل يوم أخضر',calc_btn:'احسب تأثيري الأخضر',green_days:'أيام خضراء',tab_results:'📊 النتائج',tab_impact:'📋 التأثير لكل ليلة',tab_rewards:'🎁 المكافآت',tab_tracker:'🏨 متتبع الفندق',tab_cert:'📜 الشهادة',meaning_title:'ماذا يعني هذا؟',score_label:'نقاط الإقامة الخضراء',reward_label:'المكافأة المكتسبة',impact_table_title:'التأثير التراكمي لكل يوم أخضر',impact_table_hint:'يوضح ما توفره في كل يوم إضافي. المميز = أيامك.',reward_table_title:'جميع المكافآت',reward_table_hint:'الصف المميز = مكافأتك الحالية.',tracker_title:'التأثير التراكمي على مستوى الفندق',tracker_clear:'مسح البيانات',tracker_guests:'سجل الضيوف',tracker_note:'يُضاف الضيوف تلقائياً عند الحساب.',cert_certifies:'شهادة المساهمة البيئية',cert_this:'تشهد هذه الوثيقة بأن',cert_during:'خلال إقامتهم في',print_cert:'طباعة الشهادة',copy_summary:'نسخ الملخص',reset_btn:'↺ إعادة تعيين',login_title:'دخول المشرف',login_sub:'أدخل كلمة مرور المشرف لإدارة الإعدادات',password:'كلمة المرور',login_btn:'فتح لوحة الإدارة',default_pw:'كلمة المرور الافتراضية:'},
+  zh:{nav_calc:'计算器',nav_admin:'⚙️ 管理',step1:'第一步 — 您的住宿详情',step2:'第二步 — 选择绿色住宿天数',step2_hint:'您跳过日常保洁的天数（最多=总住宿晚数）',guest_name:'客人姓名',hotel_name:'酒店名称',nights:'住宿时长',nights_unit:'晚',guests:'客人人数',guests_unit:'位',per_day_label:'每个绿色住宿日的影响',calc_btn:'计算我的绿色影响',green_days:'绿色天数',tab_results:'📊 结果',tab_impact:'📋 每晚影响',tab_rewards:'🎁 奖励',tab_tracker:'🏨 酒店追踪',tab_cert:'📜 证书',meaning_title:'这意味着什么？',score_label:'绿色住宿评分',reward_label:'获得的奖励',impact_table_title:'每个绿色天的累计影响',impact_table_hint:'显示每增加一个绿色天节省的内容。高亮行=您的天数。',reward_table_title:'所有奖励',reward_table_hint:'高亮行=您当前的奖励。',tracker_title:'全酒店累计影响',tracker_clear:'清除数据',tracker_guests:'客人日志',tracker_note:'计算时自动添加客人。',cert_certifies:'环境贡献证书',cert_this:'本证书证明',cert_during:'在其入住期间',print_cert:'打印证书',copy_summary:'复制摘要',reset_btn:'↺ 重置计算器',login_title:'管理员访问',login_sub:'输入管理员密码管理设置',password:'密码',login_btn:'进入管理面板',default_pw:'默认密码:'}
+};
+
+function t(k){ return (T[LANG]&&T[LANG][k])||T.en[k]||k; }
+function setLang(l){
+  LANG=l;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var k=el.getAttribute('data-i18n');
+    var v=t(k); if(v) el.textContent=v;
+  });
+}
+function gv(id,v){ document.getElementById(id).textContent=v; }
+
+// ─── PAGE NAV ─────────────────────────────────────────────────────────────────
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-tab').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+function showInner(id,btn){
+  document.querySelectorAll('.inner-page').forEach(function(p){p.style.display='none';});
+  document.querySelectorAll('.inner-tab').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('inner-'+id).style.display='block';
+  if(btn) btn.classList.add('active');
+}
+
+// ─── ADMIN AUTH ───────────────────────────────────────────────────────────────
+function admLogin(){
+  var pw=document.getElementById('adm-password').value;
+  if(pw===CFG.password){
+    document.getElementById('login-err').textContent='';
+    document.getElementById('adm-password').value='';
+    showPage('admin',null);
+    document.getElementById('tab-admin').classList.add('active');
+    document.getElementById('tab-guest').classList.remove('active');
+    renderFactors(); renderTiers(); renderRewards();
+  } else {
+    document.getElementById('login-err').textContent='Incorrect password. Please try again.';
+  }
+}
+function admLogout(){
+  showPage('guest', document.getElementById('tab-guest'));
+  document.getElementById('tab-admin').classList.remove('active');
+  document.getElementById('tab-guest').classList.add('active');
+}
+
+// ─── ADMIN RENDER ─────────────────────────────────────────────────────────────
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+
+function renderFactors(){
+  var h='';
+  CFG.factors.forEach(function(f,i){
+    h+='<div class="dyn-row"><div class="dyn-row-num">Factor '+(i+1)+'</div>'+
+      '<div class="dyn-grid-f">'+
+      '<div><label>Label</label><input type="text" id="f-label-'+i+'" value="'+escH(f.label)+'" oninput="livePreview()"></div>'+
+      '<div><label>Value / day</label><input type="number" id="f-value-'+i+'" value="'+f.value+'" step="any" min="0" oninput="livePreview()"></div>'+
+      '<div><label>Unit</label><input type="text" id="f-unit-'+i+'" value="'+escH(f.unit)+'" oninput="livePreview()"></div>'+
+      '<div><label>Emoji</label><input type="text" id="f-emoji-'+i+'" value="'+escH(f.emoji)+'" oninput="livePreview()"></div>'+
+      '</div><div class="dyn-row-footer"><button class="btn btn-red" style="font-size:12px;padding:5px 10px" onclick="removeFactor('+i+')"'+(CFG.factors.length<=1?' disabled':'')+'>✕ Remove</button></div></div>';
+  });
+  document.getElementById('factors-list').innerHTML=h; livePreview();
+}
+function renderRewards(){
+  var h='';
+  CFG.rewards.forEach(function(r,i){
+    var mx=r.max>=999?'':r.max;
+    h+='<div class="dyn-row"><div class="dyn-row-num">Reward '+(i+1)+'</div>'+
+      '<div class="dyn-grid-r">'+
+      '<div><label>Min days</label><input type="number" id="r-min-'+i+'" value="'+r.min+'" min="0"></div>'+
+      '<div><label>Max days</label><input type="number" id="r-max-'+i+'" value="'+mx+'" min="0" placeholder="∞"></div>'+
+      '<div><label>Label</label><input type="text" id="r-label-'+i+'" value="'+escH(r.label)+'"></div>'+
+      '<div><label>Emoji</label><input type="text" id="r-emoji-'+i+'" value="'+escH(r.emoji)+'"></div>'+
+      '</div><div class="dyn-row-footer"><button class="btn btn-red" style="font-size:12px;padding:5px 10px" onclick="removeReward('+i+')"'+(CFG.rewards.length<=1?' disabled':'')+'>✕ Remove</button></div></div>';
+  });
+  document.getElementById('rewards-list').innerHTML=h;
+}
+function renderTiers(){
+  var h='';
+  CFG.tiers.forEach(function(t,i){
+    var mx=t.max>=999?'':t.max;
+    h+='<div class="dyn-row"><div class="dyn-row-num">Tier '+(i+1)+'</div>'+
+      '<div class="dyn-grid-t">'+
+      '<div><label>Min days</label><input type="number" id="t-min-'+i+'" value="'+t.min+'" min="0"></div>'+
+      '<div><label>Max days</label><input type="number" id="t-max-'+i+'" value="'+mx+'" min="0" placeholder="∞"></div>'+
+      '<div><label>Title</label><input type="text" id="t-label-'+i+'" value="'+escH(t.label)+'"></div>'+
+      '<div><label>Emoji</label><input type="text" id="t-emoji-'+i+'" value="'+escH(t.emoji)+'"></div>'+
+      '</div><div class="dyn-row-footer"><button class="btn btn-red" style="font-size:12px;padding:5px 10px" onclick="removeTier('+i+')"'+(CFG.tiers.length<=1?' disabled':'')+'>✕ Remove</button></div></div>';
+  });
+  document.getElementById('tiers-list').innerHTML=h;
+}
+
+function livePreview(){
+  var pills='<strong>Preview:</strong>';
+  CFG.factors.forEach(function(f,i){
+    var em=document.getElementById('f-emoji-'+i); if(!em)return;
+    pills+='<span class="preview-pill">'+(em.value||'•')+' '+(document.getElementById('f-value-'+i).value||0)+' '+(document.getElementById('f-unit-'+i).value||'')+'/day</span>';
+  });
+  document.getElementById('factor-preview').innerHTML=pills;
+}
+
+function addFactor(){CFG.factors.push({emoji:'🌿',label:'New Factor',value:1,unit:'unit'});renderFactors();}
+function removeFactor(i){if(CFG.factors.length<=1)return;CFG.factors.splice(i,1);renderFactors();}
+function addReward(){var lm=CFG.rewards.length?CFG.rewards[CFG.rewards.length-1].max:0;CFG.rewards.push({min:lm>=999?lm:lm+1,max:999,label:'New Reward',emoji:'🎁'});renderRewards();}
+function removeReward(i){if(CFG.rewards.length<=1)return;CFG.rewards.splice(i,1);renderRewards();}
+function addTier(){var lm=CFG.tiers.length?CFG.tiers[CFG.tiers.length-1].max:0;CFG.tiers.push({min:lm>=999?lm:lm+1,max:999,label:'New Tier',emoji:'⭐'});renderTiers();}
+function removeTier(i){if(CFG.tiers.length<=1)return;CFG.tiers.splice(i,1);renderTiers();}
+
+function collectFactors(){
+  var a=[];
+  CFG.factors.forEach(function(f,i){
+    var em=document.getElementById('f-emoji-'+i); if(!em)return;
+    a.push({emoji:em.value,label:document.getElementById('f-label-'+i).value,value:parseFloat(document.getElementById('f-value-'+i).value)||0,unit:document.getElementById('f-unit-'+i).value});
+  });
+  return a;
+}
+function collectTiers(){
+  var a=[];
+  CFG.tiers.forEach(function(t,i){
+    var mn=document.getElementById('t-min-'+i); if(!mn)return;
+    var mx=document.getElementById('t-max-'+i).value;
+    a.push({min:parseInt(mn.value)||0,max:mx===''||parseInt(mx)===0?999:parseInt(mx),label:document.getElementById('t-label-'+i).value,emoji:document.getElementById('t-emoji-'+i).value});
+  });
+  return a.sort(function(a,b){return a.min-b.min;});
+}
+function collectRewards(){
+  var a=[];
+  CFG.rewards.forEach(function(r,i){
+    var mn=document.getElementById('r-min-'+i); if(!mn)return;
+    var mx=document.getElementById('r-max-'+i).value;
+    a.push({min:parseInt(mn.value)||0,max:mx===''||parseInt(mx)===0?999:parseInt(mx),label:document.getElementById('r-label-'+i).value,emoji:document.getElementById('r-emoji-'+i).value});
+  });
+  return a.sort(function(a,b){return a.min-b.min;});
+}
+
+function admSave(){
+  // password change
+  var np=document.getElementById('adm-new-pw').value;
+  var cp=document.getElementById('adm-confirm-pw').value;
+  if(np){
+    if(np!==cp){document.getElementById('pw-err').textContent='Passwords do not match.';return;}
+    CFG.password=np;
+    document.getElementById('adm-new-pw').value='';
+    document.getElementById('adm-confirm-pw').value='';
+    document.getElementById('pw-err').textContent='';
+  }
+  // Only overwrite CFG arrays from DOM if the admin fields were actually rendered
+  var f=collectFactors(); if(f.length) CFG.factors=f;
+  var ti=collectTiers(); if(ti.length) CFG.tiers=ti;
+  var rw=collectRewards(); if(rw.length) CFG.rewards=rw;
+  CFG.title=document.getElementById('adm-title').value;
+  CFG.tagline=document.getElementById('adm-tagline').value;
+  CFG.prog=document.getElementById('adm-prog').value;
+  CFG.country=document.getElementById('adm-country').value;
+  CFG.certSub=document.getElementById('adm-cert-sub').value;
+  CFG.certThanks=document.getElementById('adm-cert-thanks').value;
+  renderFactors(); renderTiers(); renderRewards();
+  document.getElementById('site-title').textContent=CFG.title;
+  document.getElementById('site-tagline').textContent=CFG.tagline;
+  document.getElementById('gs-footer').textContent=CFG.prog+' • Supporting Sustainable Tourism in '+CFG.country;
+  renderGuestFactors();
+  // Re-run calculator so guest results, certificate, score & rewards all reflect new settings
+  if(document.getElementById('gs-results').style.display!=='none'){
+    gsCalculate._autoInit=true; // suppress scroll & tracker push on silent refresh
+    gsCalculate();
+    gsCalculate._autoInit=false;
+  }
+  ['adm-saved-top','adm-saved-bot'].forEach(function(id){
+    var el=document.getElementById(id); if(el){el.textContent='✅ Saved and applied!';setTimeout(function(){el.textContent='';},3000);}
+  });
+}
+
+// ─── EXPORT / IMPORT ─────────────────────────────────────────────────────────
+function exportCSV(){
+  if(!TRACKER.length){alert('No tracker data yet.');return;}
+  var cols=['Guest','Hotel','Green Days'];
+  CFG.factors.forEach(function(f){cols.push(f.label+' ('+f.unit+')');});
+  cols.push('Score','Reward','Date');
+  var rows=[cols.join(',')];
+  TRACKER.forEach(function(g){
+    var row=['"'+g.name+'"','"'+g.hotel+'"',g.days];
+    g.totals.forEach(function(v){row.push(v);});
+    row.push('"'+g.score+'"','"'+g.reward+'"','"'+g.date+'"');
+    rows.push(row.join(','));
+  });
+  download('GreenStay_GuestLog.csv','data:text/csv;charset=utf-8,'+encodeURIComponent(rows.join('\n')));
+}
+function exportSettings(){
+  var data=JSON.stringify({factors:CFG.factors,tiers:CFG.tiers,rewards:CFG.rewards,title:CFG.title,tagline:CFG.tagline,prog:CFG.prog,country:CFG.country,certSub:CFG.certSub,certThanks:CFG.certThanks},null,2);
+  download('GreenStay_Settings.json','data:application/json;charset=utf-8,'+encodeURIComponent(data));
+}
+function importSettings(el){
+  var file=el.files[0]; if(!file)return;
+  var r=new FileReader();
+  r.onload=function(e){
+    try{
+      var d=JSON.parse(e.target.result);
+      if(d.factors) CFG.factors=d.factors;
+      if(d.tiers) CFG.tiers=d.tiers;
+      if(d.rewards) CFG.rewards=d.rewards;
+      if(d.title) CFG.title=d.title;
+      if(d.tagline) CFG.tagline=d.tagline;
+      if(d.prog) CFG.prog=d.prog;
+      if(d.country) CFG.country=d.country;
+      if(d.certSub) CFG.certSub=d.certSub;
+      if(d.certThanks) CFG.certThanks=d.certThanks;
+      document.getElementById('adm-title').value=CFG.title;
+      document.getElementById('adm-tagline').value=CFG.tagline;
+      document.getElementById('adm-prog').value=CFG.prog;
+      document.getElementById('adm-country').value=CFG.country;
+      document.getElementById('adm-cert-sub').value=CFG.certSub;
+      document.getElementById('adm-cert-thanks').value=CFG.certThanks;
+      renderFactors(); renderTiers(); renderRewards(); renderGuestFactors();
+      if(document.getElementById('gs-results').style.display!=='none'){
+        gsCalculate._autoInit=true;
+        gsCalculate();
+        gsCalculate._autoInit=false;
+      }
+      alert('Settings imported successfully!');
+    }catch(err){alert('Invalid JSON file.');}
+  };
+  r.readAsText(file);
+  el.value='';
+}
+function download(name,url){var a=document.createElement('a');a.href=url;a.download=name;a.click();}
+
+// ─── GUEST FACTORS DISPLAY ────────────────────────────────────────────────────
+function renderGuestFactors(){
+  document.getElementById('gs-factors-display').innerHTML=CFG.factors.map(function(f){
+    return'<div class="fpill"><div class="fpill-icon">'+f.emoji+'</div><div class="fpill-val">'+f.value+' '+escH(f.unit)+'</div><div class="fpill-lbl">'+escH(f.label)+'</div></div>';
+  }).join('');
+}
+
+// ─── CALCULATOR ───────────────────────────────────────────────────────────────
+function gsSync(){
+  var n=parseInt(document.getElementById('gs-nights').value);
+  gv('gs-nights-v',n);
+  var dEl=document.getElementById('gs-days');
+  if(parseInt(dEl.value)>n){dEl.value=n;gv('gs-days-v',n);}
+  dEl.max=n;
+}
+function fn(n){var r=parseFloat(n.toFixed(4));return r%1===0?r.toString():parseFloat(r.toFixed(3)).toString();}
+function getScore(d){for(var i=CFG.tiers.length-1;i>=0;i--){if(d>=CFG.tiers[i].min)return CFG.tiers[i];}return CFG.tiers[0];}
+function getReward(d){for(var i=CFG.rewards.length-1;i>=0;i--){if(d>=CFG.rewards[i].min)return CFG.rewards[i];}return{label:'No reward yet',emoji:'—'};}
+
+function gsCalculate(){
+  var name=document.getElementById('gs-name').value||'Guest';
+  var hotel=document.getElementById('gs-hotel').value||'Your Hotel';
+  var days=parseInt(document.getElementById('gs-days').value);
+  var totals=CFG.factors.map(function(f){return parseFloat((days*f.value).toFixed(4));});
+  var score=getScore(days); var reward=getReward(days);
+
+  document.getElementById('gs-result-name').textContent=name;
+  document.getElementById('gs-result-hotel').textContent=hotel;
+  document.getElementById('gs-badge-days').textContent=days;
+
+  // metrics
+  document.getElementById('gs-metrics').innerHTML=CFG.factors.map(function(f,i){
+    return'<div class="metric"><div class="metric-icon">'+f.emoji+'</div><div class="metric-val">'+fn(totals[i])+'</div><div class="metric-unit">'+escH(f.unit)+'</div><div class="metric-calc">'+days+' × '+f.value+' '+escH(f.unit)+'</div></div>';
+  }).join('');
+
+  // meaning — find factors by unit so order changes in admin don't break the text
+  var wFactor=CFG.factors.find(function(f){return f.unit==='L';})||CFG.factors[0]||{emoji:'💧',value:0};
+  var eFactor=CFG.factors.find(function(f){return f.unit==='kWh';})||CFG.factors[1]||{emoji:'⚡',value:0};
+  var cFactor=CFG.factors.find(function(f){return f.unit==='kg'&&f.label.toLowerCase().indexOf('co')!==-1;})||CFG.factors[2]||{emoji:'🌍',value:0};
+  var wIdx=CFG.factors.indexOf(wFactor), eIdx=CFG.factors.indexOf(eFactor), cIdx=CFG.factors.indexOf(cFactor);
+  var w=totals[wIdx]||0, e=totals[eIdx]||0, c=totals[cIdx]||0;
+  var pdays=Math.round(w/2.5), charges=Math.round(e/0.012);
+  document.getElementById('gs-meaning-rows').innerHTML=[
+    {i:wFactor.emoji,t:'Enough water for ~'+pdays+' person-day'+(pdays!==1?'s':'')+'.'},
+    {i:eFactor.emoji,t:'Enough electricity to charge a smartphone '+charges+'+ times.'},
+    {i:cFactor.emoji,t:'Equivalent to avoiding a short vehicle journey ('+fn(c)+' kg CO₂).'},
+    {i:'♻️',t:'Plastic amenity containers kept out of the waste stream.'},
+    {i:'✅',t:'Contributed to sustainable tourism in '+CFG.country+'.'}
+  ].map(function(m){return'<div class="meaning-item"><span style="font-size:18px;flex-shrink:0">'+m.i+'</span><span>'+m.t+'</span></div>';}).join('');
+
+  // score
+  document.getElementById('gs-score-badge').innerHTML='<div class="badge-green">'+score.emoji+' '+escH(score.label)+'</div>';
+  document.getElementById('gs-tiers').innerHTML=CFG.tiers.map(function(t){
+    var rng=t.max>=999?t.min+'+ days':t.min+'–'+t.max+' days';
+    return'<div class="tier-row'+(t.label===score.label?' active':'')+'"><span>'+rng+'</span><span>'+t.emoji+' '+escH(t.label)+'</span></div>';
+  }).join('');
+
+  // reward
+  document.getElementById('gs-reward-badge').innerHTML='<div class="badge-blue">'+reward.emoji+' '+escH(reward.label)+'</div>';
+  document.getElementById('gs-rewards-list').innerHTML=CFG.rewards.map(function(r){
+    var rng=r.max>=999?r.min+'+ days':r.min+'–'+r.max+' days';
+    return'<div class="reward-row-r'+(r.label===reward.label?' active':'')+'"><span>'+rng+'</span><span>'+r.emoji+' '+escH(r.label)+'</span></div>';
+  }).join('');
+
+  // impact table
+  var maxNights=parseInt(document.getElementById('gs-nights').value)||7;
+  var th='<tr><th>Green Days</th>'+CFG.factors.map(function(f){return'<th>'+f.emoji+' '+escH(f.label)+'</th>';}).join('')+'</tr>';
+  var tb='';
+  for(var d=1;d<=maxNights;d++){
+    var isCur=d===days;
+    tb+='<tr class="'+(isCur?'night-active':'')+'">'+'<td><strong>'+d+' day'+(d>1?'s':'')+'</strong></td>'+CFG.factors.map(function(f){return'<td>'+fn(d*f.value)+' '+escH(f.unit)+'</td>';}).join('')+'</tr>';
+  }
+  document.getElementById('impact-table').innerHTML=th+tb;
+
+  // reward table
+  var rth='<tr><th>Days</th><th>Score</th><th>Reward</th></tr>';
+  var rtb=CFG.rewards.map(function(r){
+    var rng=r.max>=999?r.min+'+ days':r.min+'–'+r.max+' days';
+    var sc=getScore(r.min);
+    return'<tr class="'+(r.label===reward.label?'earned':'')+'"><td>'+rng+'</td><td>'+sc.emoji+' '+escH(sc.label)+'</td><td>'+r.emoji+' '+escH(r.label)+'</td></tr>';
+  }).join('');
+  document.getElementById('reward-table').innerHTML=rth+rtb;
+
+  // certificate
+  document.getElementById('cert-prog-name').textContent=CFG.prog.toUpperCase();
+  document.getElementById('cert-name').textContent=name;
+  document.getElementById('cert-sub-text').textContent=CFG.certSub;
+  document.getElementById('cert-hotel-name').textContent=hotel;
+  document.getElementById('cert-thanks-text').textContent=CFG.certThanks;
+  document.getElementById('cert-pills').innerHTML=CFG.factors.map(function(f,i){
+    return'<span class="cert-pill">'+f.emoji+' '+fn(totals[i])+' '+escH(f.unit)+' '+escH(f.label.toLowerCase())+'</span>';
+  }).join('');
+  document.getElementById('cert-score-line').innerHTML='<div class="cert-score">'+score.emoji+' '+escH(score.label)+'</div>';
+  document.getElementById('cert-reward-line').innerHTML='<div class="cert-reward">'+reward.emoji+' '+escH(reward.label)+'</div>';
+  // meaning rows — dynamically calculated from actual stay days
+  var wFactor=CFG.factors.find(function(f){return f.unit==='L';})||CFG.factors[0]||{emoji:'💧',value:0};
+  var eFactor=CFG.factors.find(function(f){return f.unit==='kWh';})||CFG.factors[1]||{emoji:'⚡',value:0};
+  var cFactor=CFG.factors.find(function(f){return f.unit==='kg'&&f.label.toLowerCase().indexOf('co')!==-1;})||CFG.factors[2]||{emoji:'🌍',value:0};
+  var wIdx=CFG.factors.indexOf(wFactor), eIdx=CFG.factors.indexOf(eFactor), cIdx=CFG.factors.indexOf(cFactor);
+  var w=totals[wIdx]||0,e=totals[eIdx]||0,c=totals[cIdx]||0;
+  var pdays=Math.round(w/2.5),charges=Math.round(e/0.012);
+  var meaningRows=[
+    {i:wFactor.emoji,t:'Enough water for ~'+pdays+' person-day'+(pdays!==1?'s':'')+'.'},
+    {i:eFactor.emoji,t:'Enough electricity to charge a smartphone '+charges+'+ times.'},
+    {i:cFactor.emoji,t:'Equivalent to avoiding a short vehicle journey ('+fn(c)+' kg CO₂).'},
+    {i:'♻️',t:'Plastic amenity containers kept out of the waste stream.'},
+    {i:'✅',t:'Contributed to sustainable tourism in '+CFG.country+'.'}
+  ];
+  document.getElementById('cert-meaning').innerHTML=meaningRows.map(function(m){
+    return'<div class="cert-meaning-row"><span class="cert-meaning-icon">'+m.i+'</span><span class="cert-meaning-text">'+m.t+'</span></div>';
+  }).join('');
+  document.getElementById('cert-date').textContent='Issued: '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  buildQR(name+' | '+hotel+' | '+days+' Green Days | '+score.label);
+
+  // tracker — skip on auto-init to avoid ghost entry
+  if(!gsCalculate._autoInit){
+    TRACKER.push({name:name,hotel:hotel,days:days,totals:totals.map(fn),score:score.label,reward:reward.label,date:new Date().toLocaleDateString()});
+    renderTracker();
+  }
+
+  // copy text
+  window._copyText='Green Stay Impact — '+name+' @ '+hotel+'\nGreen Days: '+days+'\n'+CFG.factors.map(function(f,i){return f.emoji+' '+f.label+': '+fn(totals[i])+' '+f.unit;}).join('\n')+'\n🏆 '+score.label+'\n🎁 '+reward.label;
+
+  document.getElementById('gs-results').style.display='block';
+  if(!gsCalculate._autoInit){
+    document.getElementById('gs-results').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  showInner('results', document.querySelectorAll('.inner-tab')[0]);
+}
+
+// ─── TRACKER ─────────────────────────────────────────────────────────────────
+function renderTracker(){
+  var sums=CFG.factors.map(function(){return 0;});
+  TRACKER.forEach(function(g){g.totals.forEach(function(v,i){sums[i]+=parseFloat(v)||0;});});
+  document.getElementById('tracker-totals').innerHTML=CFG.factors.map(function(f,i){
+    return'<div class="tracker-card"><div class="tracker-card-val">'+fn(sums[i])+'</div><div class="tracker-card-lbl">'+f.emoji+' '+escH(f.label)+' ('+escH(f.unit)+')</div></div>';
+  }).join('')+'<div class="tracker-card"><div class="tracker-card-val">'+TRACKER.length+'</div><div class="tracker-card-lbl">👥 Total Guests</div></div>';
+  document.getElementById('tracker-log').innerHTML=TRACKER.length?TRACKER.slice().reverse().map(function(g){
+    return'<div class="tg-row"><span><strong>'+escH(g.name)+'</strong> — '+escH(g.hotel)+'</span><span>'+g.days+' days · <strong>'+escH(g.score)+'</strong></span><span>'+g.date+'</span></div>';
+  }).join(''):'<p style="font-size:12px;color:var(--ink4);padding:8px">No guests yet — calculate some impacts to see them here.</p>';
+}
+function clearTracker(){TRACKER=[];renderTracker();}
+
+// ─── QR CODE (pure SVG) ───────────────────────────────────────────────────────
+function buildQR(text){
+  // lightweight 21×21 pattern unique to text (decorative)
+  var hash=0;for(var ci=0;ci<text.length;ci++){hash=((hash<<5)-hash+text.charCodeAt(ci))|0;}
+  var size=21,cell=3,quiet=4;var dim=(size+quiet*2)*cell;
+  var svg='<svg viewBox="0 0 '+dim+' '+dim+'" xmlns="http://www.w3.org/2000/svg">';
+  svg+='<rect width="'+dim+'" height="'+dim+'" fill="white"/>';
+  // finder patterns
+  function finder(ox,oy){
+    svg+='<rect x="'+((ox+quiet)*cell)+'" y="'+((oy+quiet)*cell)+'" width="'+(7*cell)+'" height="'+(7*cell)+'" fill="#1b7a4a"/>';
+    svg+='<rect x="'+((ox+quiet+1)*cell)+'" y="'+((oy+quiet+1)*cell)+'" width="'+(5*cell)+'" height="'+(5*cell)+'" fill="white"/>';
+    svg+='<rect x="'+((ox+quiet+2)*cell)+'" y="'+((oy+quiet+2)*cell)+'" width="'+(3*cell)+'" height="'+(3*cell)+'" fill="#1b7a4a"/>';
+  }
+  finder(0,0);finder(size-7,0);finder(0,size-7);
+  // data modules
+  for(var row=0;row<size;row++){for(var col=0;col<size;col++){
+    if((row<9&&col<9)||(row<9&&col>size-9)||(row>size-9&&col<9))continue;
+    var bit=(hash^(row*31+col*17)^(row^col)*7)&1;
+    if(bit){svg+='<rect x="'+((col+quiet)*cell)+'" y="'+((row+quiet)*cell)+'" width="'+cell+'" height="'+cell+'" fill="#1b7a4a"/>';}
+  }}
+  svg+='</svg>';
+  document.getElementById('cert-qr').innerHTML=svg;
+}
+
+// ─── MISC ─────────────────────────────────────────────────────────────────────
+function gsCopy(){
+  var text=window._copyText||'';
+  if(navigator.clipboard){navigator.clipboard.writeText(text).then(flashCopied);}
+  else{var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);flashCopied();}
+}
+function flashCopied(){var el=document.getElementById('gs-copied');el.textContent='✅ Copied!';setTimeout(function(){el.textContent='';},2500);}
+function gsReset(){document.getElementById('gs-results').style.display='none';window.scrollTo({top:0,behavior:'smooth'});}
+
+// ─── PRINT ───────────────────────────────────────────────────────────────────
+function printCert(){
+  // Switch to cert tab so #inner-cert gets display:block inline before printing
+  var certTab = null;
+  document.querySelectorAll('.inner-tab').forEach(function(btn){
+    if(btn.getAttribute('data-i18n')==='tab_cert') certTab=btn;
+  });
+  showInner('cert', certTab);
+  // Small delay to let DOM repaint, then print
+  setTimeout(function(){ window.print(); }, 80);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderGuestFactors();
+renderTracker();
+gsSync(); // sync days max to nights value on load
+gsCalculate._autoInit = true;
+gsCalculate();
+gsCalculate._autoInit = false;
+</script>
+</body>
+</html>
